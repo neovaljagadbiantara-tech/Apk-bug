@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>NEXA WEB TOOL</title>
+
+<style>
+body {
+    margin: 0;
+    background: black;
+    color: #00ff00;
+    font-family: monospace;
+    overflow: hidden;
+}
+
+canvas {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: -1;
+}
+
+.container {
+    text-align: center;
+    margin-top: 80px;
+}
+
+button {
+    background: black;
+    color: #00ff00;
+    border: 1px solid #00ff00;
+    padding: 12px;
+    margin: 8px;
+    width: 200px;
+}
+
+button:hover {
+    background: #00ff00;
+    color: black;
+}
+
+.progress {
+    width: 80%;
+    margin: auto;
+    border: 1px solid #00ff00;
+    height: 20px;
+}
+
+.bar {
+    height: 100%;
+    width: 0%;
+    background: #00ff00;
+}
+
+#log {
+    margin-top: 20px;
+}
+
+/* GLITCH */
+@keyframes glitch {
+    0% { transform: translate(0); }
+    25% { transform: translate(-5px,5px); }
+    50% { transform: translate(5px,-5px); }
+    75% { transform: translate(-5px,-5px); }
+    100% { transform: translate(0); }
+}
+</style>
+
+</head>
+<body>
+
+<canvas id="matrix"></canvas>
+
+<div class="container">
+    <h1>NEXA TOOL PANEL</h1>
+
+    <button onclick="startHack('SCAN TARGET')">Scan</button>
+    <button onclick="startHack('EXPLOIT')">Exploit</button>
+    <button onclick="forceCloseSim()">Force Close</button>
+    <button onclick="killUISim()">Kill UI</button>
+    <button onclick="startDataSim()">Data Drain</button>
+    <button onclick="fakeGPS()">Track</button>
+    <button onclick="switchMode()">Switch Device</button>
+
+    <div class="progress">
+        <div class="bar" id="bar"></div>
+    </div>
+
+    <div id="log"></div>
+</div>
+
+<script>
+// MATRIX
+let canvas = document.getElementById("matrix");
+let ctx = canvas.getContext("2d");
+
+canvas.height = window.innerHeight;
+canvas.width = window.innerWidth;
+
+let letters = "01NEXA";
+letters = letters.split("");
+
+let fontSize = 14;
+let columns = canvas.width / fontSize;
+let drops = Array(Math.floor(columns)).fill(1);
+
+function draw(){
+    ctx.fillStyle = "rgba(0,0,0,0.05)";
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+
+    ctx.fillStyle = "#0f0";
+    ctx.font = fontSize + "px monospace";
+
+    for(let i=0;i<drops.length;i++){
+        let text = letters[Math.floor(Math.random()*letters.length)];
+        ctx.fillText(text,i*fontSize,drops[i]*fontSize);
+
+        if(drops[i]*fontSize > canvas.height && Math.random()>0.975)
+            drops[i]=0;
+
+        drops[i]++;
+    }
+}
+setInterval(draw,33);
+
+// PROGRESS
+function startHack(type){
+    let log = document.getElementById("log");
+    let bar = document.getElementById("bar");
+
+    log.innerHTML = "";
+    let progress = 0;
+
+    let interval = setInterval(()=>{
+        progress += 10;
+        bar.style.width = progress + "%";
+
+        log.innerHTML = `> ${type} ${progress}%`;
+
+        if(progress >= 100){
+            clearInterval(interval);
+            log.innerHTML = "[SUCCESS]";
+        }
+    },200);
+}
+
+// SIMULASI
+function forceCloseSim(){
+    document.body.style.animation = "glitch 0.2s infinite";
+
+    setTimeout(()=>{
+        document.body.innerHTML = "<h1 style='color:red;text-align:center;margin-top:40%;'>APP HAS STOPPED</h1>";
+    },2000);
+}
+
+function killUISim(){
+    document.body.style.animation = "glitch 0.2s infinite";
+
+    setTimeout(()=>{
+        document.body.innerHTML = "<h1 style='color:red;text-align:center;margin-top:40%;'>System UI Not Responding</h1>";
+    },2000);
+
+    setTimeout(()=>location.reload(),5000);
+}
+
+function startDataSim(){
+    let log = document.getElementById("log");
+    let data = 0;
+
+    let i = setInterval(()=>{
+        data += Math.floor(Math.random()*5);
+        log.innerHTML = "Data: "+data+" MB";
+    },500);
+
+    setTimeout(()=>clearInterval(i),5000);
+}
+
+function fakeGPS(){
+    let log = document.getElementById("log");
+
+    let lat = (-7 + Math.random()).toFixed(6);
+    let lon = (112 + Math.random()).toFixed(6);
+
+    log.innerHTML = `
+    Tracking...
+    <br>Lat: ${lat}
+    <br>Lon: ${lon}
+    `;
+}
+
+let mode = "Android";
+function switchMode(){
+    mode = (mode === "Android") ? "iPhone" : "Android";
+    alert("Mode: "+mode);
+}
+</script>
+
+</body>
+</html>
